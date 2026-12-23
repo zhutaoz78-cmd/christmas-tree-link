@@ -120,6 +120,7 @@
   // ---------- 保存 ----------
   var saveModal = document.getElementById("saveModal");
   var savePreview = document.getElementById("savePreview");
+  var saveVideo = document.getElementById("saveVideo");
   var lastFile = null;
 
   function copyPhotoToClipboard(blob) {
@@ -129,6 +130,8 @@
   function presentSave(canvas, name) {
     var dataUrl = canvas.toDataURL("image/png");
     savePreview.src = dataUrl;
+    savePreview.hidden = false;
+    saveVideo.hidden = true;
     saveModal.hidden = false;
     canvas.toBlob(function (blob) {
       if (blob) {
@@ -150,6 +153,10 @@
   saveModal.addEventListener("click", function (e) { if (e.target === saveModal) saveModal.hidden = true; });
   document.getElementById("copyPhotoBtn").addEventListener("click", function () {
     if (!lastFile) return;
+    if (lastFile.type.indexOf("video") === 0) {
+      tip.textContent = "视频不能复制粘贴，点下面「分享 / 保存到相册」保存。";
+      return;
+    }
     copyPhotoToClipboard(lastFile).then(function () {
       tip.textContent = "图片已复制，去微信或聊天框里粘贴发送吧。";
       saveModal.hidden = true;
@@ -243,6 +250,91 @@
     ctx.shadowBlur = 0;
 
     presentSave(canvas, "水晶圣诞树-" + style.name + ".png");
+  });
+
+
+  // ---------- 动态雪花视频 ----------
+  document.getElementById("videoBtn").addEventListener("click", function () {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      tip.textContent = "这个浏览器不支持生成视频，换 Chrome 或 Safari 打开链接再试。";
+      return;
+    }
+    var btn = document.getElementById("videoBtn");
+    btn.disabled = true;
+    var W = 720, H = 1020;
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var style = STYLES[state.style];
+    var flakes = [];
+    var count = Math.round(state.snow * 3.2);
+    for (var i = 0; i < count; i++) {
+      flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 3.4 + 1,
+        vy: Math.random() * 1.8 + 0.7, sway: Math.random() * Math.PI * 2,
+        star: Math.random() < 0.18, hue: style.snow[i % style.snow.length] });
+    }
+    var mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].filter(function (m) {
+      return MediaRecorder.isTypeSupported(m);
+    })[0] || "";
+    var rec = new MediaRecorder(canvas.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+    var chunks = [];
+    rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      btn.disabled = false;
+      btn.textContent = "🎬 生成动态雪花视频";
+      var type = mime || "video/webm";
+      var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+      var blob = new Blob(chunks, { type: type });
+      var name = "水晶圣诞树-" + style.name + "-动态雪花." + ext;
+      lastFile = new File([blob], name, { type: type });
+      var url = URL.createObjectURL(blob);
+      savePreview.hidden = true;
+      saveVideo.src = url;
+      saveVideo.hidden = false;
+      saveModal.hidden = false;
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      tip.textContent = "动态视频生成好了，雪花会一直飘。没有自动下载的话，点分享保存。";
+    };
+    var start = performance.now(), DUR = 5000;
+    function draw(now) {
+      var t = (now - start) / 1000;
+      ctx.drawImage(treeImg, 0, 0, W, H);
+      var tint = ctx.createLinearGradient(0, 0, 0, H);
+      tint.addColorStop(0, style.tint + (0.05 + state.glow / 100 * 0.12) + ")");
+      tint.addColorStop(1, style.tint + (0.10 + state.glow / 100 * 0.18) + ")");
+      ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H);
+      var halo = ctx.createRadialGradient(W/2, H*0.45, 10, W/2, H*0.45, W*0.75);
+      halo.addColorStop(0, style.tint + (state.glow / 100 * 0.32) + ")");
+      halo.addColorStop(1, style.tint + "0)");
+      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+      flakes.forEach(function (f) {
+        f.y += f.vy; f.sway += 0.02; f.x += Math.sin(f.sway) * 0.8;
+        if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
+        if (f.star) drawSparkle(ctx, f.x, f.y, f.r * 3.4, "rgba(" + f.hue + ",0.95)");
+        else {
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + f.hue + ",0.92)"; ctx.fill();
+        }
+      });
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      state.decor.forEach(function (key) {
+        DECOR[key].spots.forEach(function (sp, idx) {
+          var size = sp[2] * (W / 460) * 1.15;
+          ctx.font = size + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 14;
+          ctx.fillText(DECOR[key].icon, sp[0]/100*W, sp[1]/100*H + Math.sin(t*1.8 + idx) * 6);
+        });
+      });
+      ctx.shadowBlur = 0;
+      var left = Math.max(0, Math.ceil((DUR - (now - start)) / 1000));
+      btn.textContent = "🎬 正在生成动态视频… " + left + "秒";
+      if (now - start < DUR) requestAnimationFrame(draw);
+      else rec.stop();
+    }
+    rec.start();
+    requestAnimationFrame(draw);
   });
 
   // ---------- 星空雪花动态 ----------

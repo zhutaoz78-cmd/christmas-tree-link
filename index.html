@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>水晶圣诞树 · Merry Christmas</title>
 <meta name="description" content="一棵会飘雪、闪着碎星的水晶圣诞树，可以自己选风格、搭配圣诞装饰，生成想要的图片。">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body data-style="gold">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -57,11 +57,12 @@
 
     <div class="actions">
       <button id="saveBtn" class="primary" type="button">生成并保存我的图片</button>
+      <button id="videoBtn" class="primary" type="button">🎬 生成动态雪花视频</button>
       <button id="randomBtn" type="button">🎲 随机搭配</button>
       <button id="saveRawBtn" type="button">保存原图</button>
       <button id="copyBtn" type="button">复制我的搭配链接</button>
     </div>
-    <p class="tip" id="tip">第七版：选风格、勾装饰，搭配好点「生成并保存我的图片」，就能得到你想要的效果图。</p>
+    <p class="tip" id="tip">第八版：选风格、勾装饰，搭配好点「生成并保存我的图片」，就能得到你想要的效果图。</p>
   </section>
 </main>
 
@@ -69,6 +70,7 @@
   <div class="save-card">
     <p class="save-title">图片生成好了</p>
     <img id="savePreview" alt="生成好的圣诞树图片，长按保存">
+    <video id="saveVideo" controls autoplay loop muted playsinline hidden></video>
     <p class="save-tip">如果没有自动下载，长按上面的图片就能保存到相册；也可以点下面按钮分享保存。</p>
     <div class="actions">
       <button id="copyPhotoBtn" class="primary" type="button">复制图片，粘贴发送</button>
@@ -78,7 +80,7 @@
   </div>
 </div>
 
-<script src="tree-data.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="tree-data.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
