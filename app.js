@@ -166,24 +166,24 @@
 
       var sign = signInput.value.trim();
       if (sign) {
-        var size = Math.round(W * 0.062);
+        var size = Math.round(W * 0.05);
         ctx.font = "800 " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
-        while (ctx.measureText(sign).width > W * 0.9 && size > 24) {
+        while (ctx.measureText(sign).width > W * 0.55 && size > 24) {
           size -= 4;
           ctx.font = "800 " + size + "px 'PingFang SC','Microsoft YaHei',sans-serif";
         }
-        var tg = ctx.createLinearGradient(W * 0.1, 0, W * 0.9, 0);
+        var tg = ctx.createLinearGradient(W * 0.45, 0, W * 0.97, 0);
         tg.addColorStop(0, "#ffe9a8");
         tg.addColorStop(0.3, "#ffb3c2");
         tg.addColorStop(0.5, "#ff5f6d");
         tg.addColorStop(0.72, "#b18cff");
         tg.addColorStop(1, "#7ee7ff");
-        ctx.textAlign = "center";
+        ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         ctx.shadowColor = "rgba(0,0,0,0.9)";
         ctx.shadowBlur = 18;
         ctx.fillStyle = tg;
-        ctx.fillText(sign, W / 2, H * 0.895);
+        ctx.fillText(sign, W * 0.97, H * 0.957);
       }
 
       var id = idInput.value.trim();
