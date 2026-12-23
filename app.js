@@ -30,7 +30,7 @@
 
   var params = new URLSearchParams(location.search);
   var state = {
-    style: STYLES[params.get("style")] ? params.get("style") : (localStorage.getItem("tree-style") || "gold"),
+    style: STYLES[params.get("style")] ? params.get("style") : (localStorage.getItem("tree-style") || "ice"),
     decor: (params.get("decor") || localStorage.getItem("tree-decor") || "stars,gifts").split(",").filter(function (d) { return DECOR[d]; }),
     snow: Number(params.get("snow") || localStorage.getItem("tree-snow") || 55),
     glow: Number(params.get("glow") || localStorage.getItem("tree-glow") || 60)
