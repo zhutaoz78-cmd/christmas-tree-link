@@ -1,0 +1,15 @@
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时与日志
+*.tmp
+*.log
+*~
+
+# 密钥与环境
+.env
+.env.*
+*.key
+*.pem
